@@ -27,16 +27,16 @@ Suggested separate components: provider adapter, gateway/collector, routing cont
 
 ## Domain hierarchy and verified router behaviour
 
-Every participating service declares its domain. For GraphQL query scope, let C be that configured caller domain and S be the requested scope (default C). Permit S only when S equals C or starts with C + ".". A provider domain P is eligible only when P equals S or starts with S + ".", in addition to capability and authorisation checks. Compare complete path segments: root.us must not match root.usa. These examples use the literal named root domain, not a blank string.
+Every participating service declares its domain. For GraphQL query scope, let C be that configured caller domain and S be the requested scope (default C). Permit S only when S equals C or starts with C + ".". A provider domain P is eligible only when P equals S or starts with S + ".", in addition to capability and authorisation checks. Compare complete path segments: commerce.us must not match commerce.usa. These examples use the literal named commerce domain, not a blank string.
 
 | Caller domain | Requested scope | Query scope |
 | --- | --- | --- |
-| root | omitted | Matching providers at root and throughout its descendants, including UK and US |
-| root | root.us | US subtree, including Texas and California |
-| root.us | omitted | US subtree |
-| root.us | root.us.texas | Texas subtree |
-| root.us | root or root.uk | Reject widening or sibling selection |
-| root.us.texas | root.us | Reject widening to a parent |
+| commerce | omitted | Matching providers at commerce and throughout its descendants, including UK and US |
+| commerce | commerce.us | US subtree, including Texas and California |
+| commerce.us | omitted | US subtree |
+| commerce.us | commerce.us.texas | Texas subtree |
+| commerce.us | commerce or commerce.uk | Reject widening or sibling selection |
+| commerce.us.texas | commerce.us | Reject widening to a parent |
 
 Reviewed ecosystem sources:
 
@@ -97,7 +97,7 @@ HTTP can also perform parallel fan-out, service discovery and aggregation. Messa
 
 The ecosystem implementation has now been located and its routing/discovery code reviewed. Next confirm its runtime guarantees and adapter integration points, then build two providers with the same approved customer schema, one UK and one US, and a separate gateway adapter. Support one read-only search operation, default caller-subtree scope with optional descendant narrowing, authenticated registration, expiring discovery leases, a frozen dispatch manifest, correlation, deadlines, duplicate suppression and per-domain outcomes.
 
-Acceptance scenarios: root defaults to UK+US; US defaults to its descendants; US can narrow to Texas; parent and sibling scopes are rejected; narrowing excludes ancestor providers; UK-only returns one result; UK+US returns two domain entries; a US timeout preserves the UK result; duplicate replies are ignored; two UK replicas produce one UK result; incompatible schemas are rejected; unauthorised scopes are rejected; zero providers completes explicitly; an in-flight registration does not change its manifest. Reject mutations in this phase.
+Acceptance scenarios: commerce defaults to UK+US; US defaults to its descendants; US can narrow to Texas; parent and sibling scopes are rejected; narrowing excludes ancestor providers; UK-only returns one result; UK+US returns two domain entries; a US timeout preserves the UK result; duplicate replies are ignored; two UK replicas produce one UK result; incompatible schemas are rejected; unauthorised scopes are rejected; zero providers completes explicitly; an in-flight registration does not change its manifest. Reject mutations in this phase.
 
 Compare this with the same gateway invoking the same providers over HTTP, including latency percentiles, throughput, timeout behaviour, deployment effort and operational complexity. Proceed only if the router simplifies an existing deployment or provides a demonstrated operational benefit. General federation, subscriptions, cross-domain writes and automatic global pagination are later decisions.
 
@@ -110,3 +110,13 @@ Compare this with the same gateway invoking the same providers over HTTP, includ
 - Apollo query plans: https://www.apollographql.com/docs/graphos/schema-design/federated-schemas/reference/query-plans
 
 These sources describe GraphQL and federation. The Event Router design and proposed benefits above are engineering proposals, not capabilities established by those sources.
+
+Implementation update: Domain is now shared from event-router-core; GraphQL query scope remains directional. String wire contracts and legacy branch matching are preserved.
+
+## Implemented discovery layer
+
+See capability-discovery.md for the current implementation. GraphQlCapabilities
+carries schema metadata only; sender service ID/domain come from GlobalEvent.
+The inspector, advertiser, discovery requester, leased registry, planner bridge
+and in-memory wire example are implemented. Remote operation execution and reply
+collection described above remain proposals, not delivered gateway behaviour.

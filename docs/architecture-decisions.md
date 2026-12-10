@@ -4,9 +4,8 @@
 
 Name: `graphql-domain-router`. Group: `io.github.chriswhiteley`.
 Place it alongside `event-router`, `messaging` and `event-router-playgrounds`.
-Use Java 21 and Maven to match the ecosystem. Keep the initial build independent
-of unpublished ecosystem dependencies; activate the integration dependency when
-building the actual adapter.
+Use Java 21 and Maven to match the ecosystem. Use a required dependency on event-router-core for the shared Domain value type.
+Install the sibling messaging and Event Router artifacts before a standalone build.
 
 ## Directional query scope
 
@@ -36,3 +35,25 @@ must resolve replicas before planning.
 
 Implement read-only domain query fan-out first. Keep cross-service entity joins,
 subscriptions, global pagination and cross-domain writes as future decisions.
+
+## Shared domain value type
+
+Domain lives in event-router-core and validates new typed callers. Its contains
+method is directional; isInSameBranch is symmetric. Existing string message
+fields, service configuration and blank domainInContext behaviour remain
+compatible. The legacy RemoteHandler string method delegates to the shared
+compatibility helper without imposing new validation on existing wire values.
+GraphQL keeps its own stricter query scope policy. Examples use commerce,
+commerce.uk and commerce.us to match the Kafka Micronaut playground.
+
+## Sender identity and capability discovery
+
+Keep service ID and sender domain in Event Router's generic GlobalEvent envelope.
+GraphQL capabilities contain schema version/hash/SDL, root query and mutation
+names, refresh timestamp and lease duration. Advertisements are full replacement
+snapshots. Registry state is derived from received events, rather than a separate
+manually maintained provider catalogue. Reuse the generic router for delivery;
+keep schema inspection and compatibility policy in the GraphQL integration.
+
+The framework-neutral assembly exposes its component beans explicitly. Micronaut
+auto-configuration and Kafka deployment examples are separate future additions.

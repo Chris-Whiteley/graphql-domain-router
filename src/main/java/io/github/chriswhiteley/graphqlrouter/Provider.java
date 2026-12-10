@@ -1,5 +1,7 @@
 package io.github.chriswhiteley.graphqlrouter;
 
+import io.github.chriswhiteley.eventrouter.Domain;
+
 import java.util.Objects;
 import java.util.Set;
 

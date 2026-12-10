@@ -12,8 +12,19 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.3</junit.version>
         <event-router.version>1.0.0</event-router.version>
+        <graphql-java.version>24.5</graphql-java.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>com.graphql-java</groupId>
+            <artifactId>graphql-java</artifactId>
+            <version>${graphql-java.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.chriswhiteley</groupId>
+            <artifactId>event-router-core</artifactId>
+            <version>${event-router.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
@@ -51,18 +62,4 @@
             </plugin>
         </plugins>
     </build>
-    <!-- Activate once the Event Router adapter is implemented. The initial domain
-         policy can build independently of locally published ecosystem artifacts. -->
-    <profiles>
-        <profile>
-            <id>event-router</id>
-            <dependencies>
-                <dependency>
-                    <groupId>io.github.chriswhiteley</groupId>
-                    <artifactId>event-router-core</artifactId>
-                    <version>${event-router.version}</version>
-                </dependency>
-            </dependencies>
-        </profile>
-    </profiles>
 </project>

@@ -5,8 +5,8 @@ A separate Java integration project for domain-scoped GraphQL requests over
 
 The intended use case is executing a compatible query over independent datasets
 at different levels of a domain hierarchy, then collecting results with their
-domain provenance. A service at `root` defaults to all matching providers in its
-subtree; one at `root.us` defaults to the US subtree. Either may narrow to a
+domain provenance. A service at `commerce` defaults to all matching providers in its
+subtree; one at `commerce.us` defaults to the US subtree. Either may narrow to a
 descendant. Ancestor and sibling query scopes are rejected.
 
 ## Project placement
@@ -31,12 +31,15 @@ of the Event Router parent build. Its GraphQL examples can be added here later.
 - Immutable intended-recipient plans, duplicate suppression and conflict detection.
 - Unit tests for scope boundaries and recipient selection.
 
-This is an initial scaffold, not a running GraphQL server. GraphQL parsing,
-schema validation, provider discovery integration, Kafka transport, HTTP gateway,
-replica selection and correlated response collection are not implemented yet.
-The planner accepts an already validated root field; schema-version equality
-alone does not perform schema compatibility validation. Configured caller domain
-must come from trusted service configuration, never the incoming request.
+Capability discovery is now implemented: schema inspection, versioned contracts,
+startup/periodic advertising, discovery requests, a leased registry, and planner
+integration. Sender identity comes from the Event Router envelope. See
+[capability discovery and wiring](docs/capability-discovery.md) for the component
+layout, application wiring and runnable UK/US in-memory example.
+
+This is not yet a running GraphQL gateway. Remote operation execution, correlated
+response collection, HTTP serving, replica selection and cross-service field
+composition remain to be implemented. Advertised mutations are metadata only.
 
 ## Build
 
@@ -48,36 +51,34 @@ The wrapper was copied from the existing Event Router project and configured
 for Maven 3.9.9. Java 21 is required. The first build requires Maven Central access
 unless all dependencies are already cached.
 
-An optional `event-router` Maven profile declares the existing ecosystem
-dependency for future adapter development. It is not needed by the current code:
+`Domain` is supplied by `event-router-core`, a required dependency. Install the
+sibling ecosystem artifacts before building this project independently:
 
 ```shell
-# First install messaging and Event Router from their respective repositories.
-./mvnw -Pevent-router verify
+cd ../messaging
+./mvnw install
+cd ../event-router
+./mvnw install
+cd ../graphql-domain-router
+./mvnw verify
 ```
+
+A newly built Event Router core is required; an older locally cached 1.0.0 JAR
+will not contain the shared Domain type. Domain names are case-sensitive and
+`commerce` is an example top-level name, not a reserved keyword.
 
 ## Next steps
 
-1. Define GraphQL request/reply contracts and map provider capabilities to router events.
-2. Integrate discovery with schema validation and explicit directional target selection.
-3. Dispatch to a frozen recipient plan; collect correlated replies with deadlines.
-4. Add compatible UK and US query providers and an HTTP GraphQL gateway.
-5. Exercise partial failures, duplicates, replica handling and unauthorised scopes.
-6. Compare the same domain aggregation using direct HTTP calls.
+1. Add the remote query request/reply contracts and executor.
+2. Dispatch to the frozen recipient plan and collect correlated replies with deadlines.
+3. Connect executable UK/US providers and an HTTP GraphQL gateway.
+4. Exercise partial failures and compare the same aggregation using direct HTTP calls.
 
-Begin with read-only queries. Mutation execution needs explicit ownership and
-idempotency decisions before it is enabled.
+Capability discovery can be wired to the existing router through the
+framework-neutral components documented in [the wiring guide](docs/capability-discovery.md).
+Begin with read-only execution; mutation ownership and idempotency remain separate decisions.
 
-See [the design proposal](docs/design.md) and [architecture decisions](docs/architecture-decisions.md).
+## Repository
 
-## Publishing
-
-The intended GitHub repository name is `graphql-domain-router`. No remote should
-be assumed to exist until its creation is verified. With an authenticated GitHub
-CLI, create a private repository and push this initial commit:
-
-```shell
-gh repo create graphql-domain-router --private --source=. --remote=origin --push
-```
-
-Choose a licence before a public release; this scaffold does not assign one.
+The public repository is https://github.com/Chris-Whiteley/graphql-domain-router.
+Choose a licence before distributing releases; none is assigned by this project.
