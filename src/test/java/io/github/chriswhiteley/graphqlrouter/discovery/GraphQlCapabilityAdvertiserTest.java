@@ -28,7 +28,7 @@ class GraphQlCapabilityAdvertiserTest {
         dispatcher = new EventDispatcher(handlers);
     }
     GraphQlCapabilityAdvertiser advertiser() {
-        return new GraphQlCapabilityAdvertiser(new Domain("commerce.uk"), schema::get, () -> "v1",
+        return new GraphQlCapabilityAdvertiser(schema::get, () -> "v1",
                 new GraphQlSchemaInspector(), dispatcher, clock, Duration.ofSeconds(30), Duration.ofSeconds(90));
     }
     @Test void envelopeOwnsIdentityAndRefreshReinspectsChangedSchema() {
@@ -49,15 +49,11 @@ class GraphQlCapabilityAdvertiserTest {
                     .noneMatch(component -> component.getName().equals("serviceId") || component.getName().equals("domain")));
         }
     }
-    @Test void requestsFromSameBranchTriggerAdvertisementButSiblingsAndLegacySendersDoNot() {
+    @Test void deliveredRequestTriggersAdvertisementWithoutRecheckingSenderMetadata() {
         try (var advertiser = advertiser()) {
+            // Delivery eligibility belongs to Event Router. This handler needs no sender metadata.
             advertiser.onCapabilitiesRequested(GlobalEvent.globalBuilder().name(GraphQlEvents.CAPABILITIES_REQUESTED)
-                    .fromServiceId("us").fromDomain("commerce.us").build());
-            advertiser.onCapabilitiesRequested(GlobalEvent.globalBuilder().name(GraphQlEvents.CAPABILITIES_REQUESTED)
-                    .fromServiceId("old").build());
-            assertTrue(sent.isEmpty());
-            advertiser.onCapabilitiesRequested(GlobalEvent.globalBuilder().name(GraphQlEvents.CAPABILITIES_REQUESTED)
-                    .fromServiceId("client").fromDomain("commerce").build());
+                    .fromServiceId("legacy-client").build());
             assertEquals(1, sent.size());
         }
     }

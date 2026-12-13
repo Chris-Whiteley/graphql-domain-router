@@ -170,3 +170,13 @@ for both live/restored routes, generic handler refresh, schema inspection and
 validation, duplicate/late advertisements, lease expiry, schema replacement,
 compatibility policies, annotated discovery through serialized messages, late
 client recovery, scope boundaries and startup/shutdown lifecycle.
+
+## Routing boundary
+
+Event Router owns branch eligibility for both capability requests and advertisements,
+including restored registration state. GraphQL handlers do not repeat that branch
+check. The request handler simply advertises again. The advertisement handler still
+requires and validates fromDomain because it must record the sender's domain.
+GraphQL query-scope narrowing, schema validation and lease handling remain here.
+The advertiser no longer takes a configuredDomain constructor argument because
+sender identity and delivery scope are supplied by Event Router.

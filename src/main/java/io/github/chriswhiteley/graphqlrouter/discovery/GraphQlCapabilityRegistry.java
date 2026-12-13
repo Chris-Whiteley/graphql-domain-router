@@ -43,7 +43,6 @@ public final class GraphQlCapabilityRegistry {
             throw new IllegalArgumentException("GraphQL discovery requires fromDomain in the envelope");
         }
         var domain = new Domain(event.getFromDomain());
-        if (!localDomain.isInSameBranch(domain)) return;
         var capabilities = Objects.requireNonNull(event.getSource(PAYLOAD), "capabilities");
         inspector.validate(capabilities);
         var key = new ServiceKey(event.getFromServiceId(), domain);

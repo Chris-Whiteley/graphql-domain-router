@@ -38,7 +38,7 @@ public final class GraphQlDiscoveryComponents implements AutoCloseable {
         var clock = Clock.systemUTC();
         registry = new GraphQlCapabilityRegistry(domain, clock, inspector, acceptedSchema);
         discovery = new GraphQlCapabilityDiscovery(dispatcher, Duration.ofSeconds(30));
-        advertiser = schema == null ? null : new GraphQlCapabilityAdvertiser(domain, schema, version,
+        advertiser = schema == null ? null : new GraphQlCapabilityAdvertiser(schema, version,
                 inspector, dispatcher, clock, Duration.ofSeconds(30), Duration.ofSeconds(90));
     }
 

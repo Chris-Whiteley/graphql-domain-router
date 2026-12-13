@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 
 /** Provider-side adapter: inspect the current schema and advertise a full leased snapshot. */
 public final class GraphQlCapabilityAdvertiser implements AutoCloseable {
-    private final Domain configuredDomain;
     private final Supplier<GraphQLSchema> schema;
     private final Supplier<String> schemaVersion;
     private final GraphQlSchemaInspector inspector;
@@ -22,10 +21,9 @@ public final class GraphQlCapabilityAdvertiser implements AutoCloseable {
     private final RepeatingTask refresh;
     private long lastTimestamp = -1;
 
-    public GraphQlCapabilityAdvertiser(Domain configuredDomain, Supplier<GraphQLSchema> schema,
+    public GraphQlCapabilityAdvertiser(Supplier<GraphQLSchema> schema,
                                        Supplier<String> schemaVersion, GraphQlSchemaInspector inspector,
                                        EventDispatcher dispatcher, Clock clock, Duration interval, Duration lease) {
-        this.configuredDomain = Objects.requireNonNull(configuredDomain);
         this.schema = Objects.requireNonNull(schema);
         this.schemaVersion = Objects.requireNonNull(schemaVersion);
         this.inspector = Objects.requireNonNull(inspector);
@@ -44,8 +42,6 @@ public final class GraphQlCapabilityAdvertiser implements AutoCloseable {
 
     @EventHandler(name = GraphQlEvents.CAPABILITIES_REQUESTED, access = Access.GLOBAL)
     public void onCapabilitiesRequested(GlobalEvent<?> request) {
-        if (request.getFromDomain() == null
-                || !configuredDomain.isInSameBranch(new Domain(request.getFromDomain()))) return;
         advertiseNow();
     }
 

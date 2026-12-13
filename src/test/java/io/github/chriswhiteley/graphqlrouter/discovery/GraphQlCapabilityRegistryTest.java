@@ -58,10 +58,8 @@ class GraphQlCapabilityRegistryTest {
         registry.onCapabilities(incoming("uk", "commerce.uk", capabilities(3)));
         assertEquals(1, registry.snapshot().size());
     }
-    @Test void siblingsAreIgnoredLegacySenderDomainIsRejectedAndScopeCannotBeForged() {
+    @Test void legacySenderDomainIsRejectedAndScopeCannotBeForged() {
         var usRegistry = new GraphQlCapabilityRegistry(new Domain("commerce.us"), clock, inspector, ignored -> true);
-        usRegistry.onCapabilities(incoming("uk", "commerce.uk", capabilities(1)));
-        assertTrue(usRegistry.snapshot().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> registry.onCapabilities(incoming("old", null, capabilities(1))));
         assertThrows(IllegalArgumentException.class, () -> usRegistry.plan(
                 QueryScope.resolve(new Domain("commerce"), Optional.empty()), "customer", "v1"));
