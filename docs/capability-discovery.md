@@ -10,9 +10,9 @@ queries/mutations, collect replies, expose an HTTP gateway or compose schemas.
 | `contracts.GraphQlEvents` | Versioned, known advertisement and request event names |
 | `contracts.GraphQlCapabilities` | Full schema SDL, its SHA-256 hash, schema version, queries, mutations and lease metadata |
 | `schema.GraphQlSchemaInspector` | Inspect a real GraphQL Java schema, including custom root names and extensions; validate received metadata against SDL |
-| `discovery.GraphQlCapabilityAdvertiser` | Advertise on `onStartup`, on discovery requests and periodically; inspect the current schema each time |
-| `discovery.GraphQlCapabilityDiscovery` | Request capabilities on startup and periodically while core routing converges |
-| `discovery.GraphQlCapabilityRegistry` | Receive advertisements through a global event handler, replace older snapshots and expire providers |
+| `server.GraphQlCapabilityAdvertiser` | Advertise on `onStartup`, on discovery requests and periodically; inspect the current schema each time |
+| `client.GraphQlCapabilityDiscovery` | Request capabilities on startup and periodically while core routing converges |
+| `client.GraphQlCapabilityRegistry` | Receive advertisements through a global event handler, replace older snapshots and expire providers |
 | `integration.GraphQlDiscoveryComponents` | Assemble client/provider components for application DI or a BeanSupplier |
 | `example.CapabilityDiscoveryExample` | Runnable UK/US example using serialized in-memory transport and real Event Router dispatch |
 
@@ -151,8 +151,8 @@ scope remains the stricter descendants-only rule.
 After installing the sibling messaging and updated Event Router artifacts:
 
 ```shell
-./mvnw verify
-./mvnw org.codehaus.mojo:exec-maven-plugin:3.1.1:java \
+./mvnw install
+./mvnw -pl graphql-domain-router-micronaut org.codehaus.mojo:exec-maven-plugin:3.1.1:java \
   -Dexec.mainClass=io.github.chriswhiteley.graphqlrouter.example.CapabilityDiscoveryExample
 ```
 
@@ -180,3 +180,12 @@ requires and validates fromDomain because it must record the sender's domain.
 GraphQL query-scope narrowing, schema validation and lease handling remain here.
 The advertiser no longer takes a configuredDomain constructor argument because
 sender identity and delivery scope are supplied by Event Router.
+
+## Module placement
+
+This repository is a four-module Maven build. Contracts, schema inspection and
+routing models are in core; registry/discovery requests are in client; advertising
+is in server; assembly, the example and cross-module tests are in micronaut.
+The registry/requester imports now use the client package, and advertiser imports
+use the server package. The assembly helper's package is unchanged. Automatic
+Micronaut DI wiring is not added by this module split.

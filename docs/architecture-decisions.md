@@ -57,3 +57,13 @@ keep schema inspection and compatibility policy in the GraphQL integration.
 
 The framework-neutral assembly exposes its component beans explicitly. Micronaut
 auto-configuration and Kafka deployment examples are separate future additions.
+
+## Four-module build
+
+The root graphql-domain-router artifact is a parent POM, retaining repository-wide
+version 0.1.0-SNAPSHOT. Core owns shared contracts, schema inspection, routing
+models and the internal periodic task. Client owns the registry and discovery
+requester. Server owns advertising. Client and server depend only on core, never
+on each other. Micronaut depends on both and hosts existing assembly and integration
+examples. No new runtime feature or Kafka playground is implied by this change.
+Core attaches test fixtures during process-test-classes for downstream test builds.

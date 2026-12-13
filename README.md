@@ -23,36 +23,42 @@ Keep this as an independent Git repository within the ecosystem directory:
 This project should depend on Event Router artifacts, without becoming a module
 of the Event Router parent build. Its GraphQL examples can be added here later.
 
+## Maven modules
+
+The repository root is now a Maven parent/aggregator (`packaging=pom`), with four
+child JAR modules. All four use version `0.1.0-SNAPSHOT`; the repository and GitHub
+remote are unchanged.
+
+| Module | Current code | Depends on |
+| --- | --- | --- |
+| `graphql-domain-router-core` | Contracts, domain scope, provider metadata, routing plans, schema inspection and shared lifecycle helper | Event Router core, GraphQL Java |
+| `graphql-domain-router-client` | Capability registry, discovery requester and registry-to-planner integration | GraphQL core |
+| `graphql-domain-router-server` | Capability advertiser | GraphQL core |
+| `graphql-domain-router-micronaut` | Existing assembly helper, discovery example and cross-module integration tests | GraphQL client/server, Event Router Micronaut |
+
+Client and server have no dependency on each other or Micronaut. The shared
+lifecycle helper is in an `internal` package and is not an application API.
+Core also attaches a test-only fixtures JAR so modules can reuse schema/clock
+fixtures without duplicating test helpers or adding runtime dependencies.
+
+The Micronaut module currently hosts the existing framework-neutral assembly
+helper used to wire component beans into an application. It does not yet provide
+an automatic Micronaut factory. Remote execution and an HTTP gateway are also
+future work; this change reorganises the existing discovery implementation.
+
 ## Current implementation
 
-- Java 21 Maven project with a Maven wrapper.
-- Domain validation and explicit descendant-only query scope.
-- Capability/schema-version selection from supplied logical provider metadata.
-- Immutable intended-recipient plans, duplicate suppression and conflict detection.
-- Unit tests for scope boundaries and recipient selection.
+- Capability contracts and inspection of real GraphQL Java schemas.
+- Startup/periodic advertising and discovery requests through Event Router.
+- A leased capability registry using sender identity from the event envelope.
+- Domain-scoped recipient planning and a serialized UK/US discovery example.
 
-Capability discovery is now implemented: schema inspection, versioned contracts,
-startup/periodic advertising, discovery requests, a leased registry, and planner
-integration. Sender identity comes from the Event Router envelope. See
-[capability discovery and wiring](docs/capability-discovery.md) for the component
-layout, application wiring and runnable UK/US in-memory example.
-
-This is not yet a running GraphQL gateway. Remote operation execution, correlated
-response collection, HTTP serving, replica selection and cross-service field
-composition remain to be implemented. Advertised mutations are metadata only.
+See [capability discovery and wiring](docs/capability-discovery.md).
 
 ## Build
 
-```shell
-./mvnw verify
-```
-
-The wrapper was copied from the existing Event Router project and configured
-for Maven 3.9.9. Java 21 is required. The first build requires Maven Central access
-unless all dependencies are already cached.
-
-`Domain` is supplied by `event-router-core`, a required dependency. Install the
-sibling ecosystem artifacts before building this project independently:
+Java 21 and Maven 3.9.9 (via the wrapper) are required. First install the sibling
+messaging and updated Event Router artifacts, then build from this repository:
 
 ```shell
 cd ../messaging
@@ -60,23 +66,55 @@ cd ../messaging
 cd ../event-router
 ./mvnw install
 cd ../graphql-domain-router
-./mvnw verify
+./mvnw clean verify
 ```
 
-A newly built Event Router core is required; an older locally cached 1.0.0 JAR
-will not contain the shared Domain type. Domain names are case-sensitive and
-`commerce` is an example top-level name, not a reserved keyword.
+To build a particular module and its prerequisites:
 
-## Next steps
+```shell
+./mvnw -pl graphql-domain-router-client -am verify
+```
 
-1. Add the remote query request/reply contracts and executor.
-2. Dispatch to the frozen recipient plan and collect correlated replies with deadlines.
-3. Connect executable UK/US providers and an HTTP GraphQL gateway.
-4. Exercise partial failures and compare the same aggregation using direct HTTP calls.
+Use `./mvnw install` to make all child artifacts available to other projects.
+The initial build needs Maven Central access unless dependencies are cached.
+The core test-fixtures JAR is attached during `process-test-classes`, so a
+reactor `test` build also resolves downstream test fixtures.
 
-Capability discovery can be wired to the existing router through the
-framework-neutral components documented in [the wiring guide](docs/capability-discovery.md).
-Begin with read-only execution; mutation ownership and idempotency remain separate decisions.
+## Application dependencies
+
+The old root artifact `io.github.chriswhiteley:graphql-domain-router` is now a POM,
+not the application library JAR. Choose the appropriate child artifact:
+
+```xml
+<dependency>
+    <groupId>io.github.chriswhiteley</groupId>
+    <artifactId>graphql-domain-router-client</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+Choose `graphql-domain-router-server` for provider discovery/advertising, or
+`graphql-domain-router-micronaut` for the current combined assembly helper.
+
+Discovery classes now live in `io.github.chriswhiteley.graphqlrouter.client`
+and `.server` respectively. Shared schema tools remain in `.schema`; contracts,
+models and the assembly helper retain their existing packages.
+
+## Example and next steps
+
+After `./mvnw install`, run the existing discovery example from its new module:
+
+```shell
+./mvnw -pl graphql-domain-router-micronaut \
+  org.codehaus.mojo:exec-maven-plugin:3.1.1:java \
+  -Dexec.mainClass=io.github.chriswhiteley.graphqlrouter.example.CapabilityDiscoveryExample
+```
+
+It demonstrates recipient discovery over an in-memory serialized transport,
+not remote GraphQL operation execution. Next add request/reply execution in the
+client/server modules, then a GraphQL Kafka/Micronaut playground alongside the
+existing generic playground in the separate `event-router-playgrounds` repository.
+No new playground or repository is created by this structural change.
 
 ## Repository
 
