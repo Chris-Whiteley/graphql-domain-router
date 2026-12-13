@@ -82,6 +82,19 @@ public final class GraphQlCapabilityRegistry {
         return new QueryRoutingPlanner().plan(scope, query, version, queryProviders());
     }
 
+    /** Freeze one registry snapshot, then use the shared planner for all selected root fields. */
+    public List<Registration> executionTargets(QueryScope scope, java.util.Set<String> fields, String version) {
+        if (!scope.callerDomain().equals(localDomain))
+            throw new IllegalArgumentException("Scope caller must match configured registry domain");
+        var current = snapshot();
+        var providers = current.stream().map(entry -> new Provider(entry.service().serviceId(), entry.service().domain(),
+                entry.capabilities().schemaVersion(), entry.capabilities().queries())).toList();
+        var plan = new QueryRoutingPlanner().plan(scope, fields, version, providers);
+        var selected = plan.targets().stream().map(provider -> new ServiceKey(provider.serviceId(), provider.domain()))
+                .collect(java.util.stream.Collectors.toSet());
+        return current.stream().filter(entry -> selected.contains(entry.service())).toList();
+    }
+
     public record ServiceKey(String serviceId, Domain domain) {
         public ServiceKey {
             if (Objects.requireNonNull(serviceId).isBlank()) throw new IllegalArgumentException("Blank serviceId");

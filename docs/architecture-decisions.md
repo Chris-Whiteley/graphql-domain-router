@@ -67,3 +67,12 @@ requester. Server owns advertising. Client and server depend only on core, never
 on each other. Micronaut depends on both and hosts existing assembly and integration
 examples. No new runtime feature or Kafka playground is implied by this change.
 Core attaches test fixtures during process-test-classes for downstream test builds.
+
+## Query execution increment
+
+Execution contracts and operation parsing live in core. Client owns the async
+execute API, frozen manifests and reply collection. Server owns executable engine
+invocation and typed replies. Micronaut now supplies opt-in bean/lifecycle wiring.
+Queries require one complete compatible operation per provider; no cross-schema
+composition occurs. Mutations are rejected at both boundaries until explicit
+single-owner targeting/idempotency policy is added.

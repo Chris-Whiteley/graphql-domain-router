@@ -32,28 +32,33 @@ remote are unchanged.
 | Module | Current code | Depends on |
 | --- | --- | --- |
 | `graphql-domain-router-core` | Contracts, domain scope, provider metadata, routing plans, schema inspection and shared lifecycle helper | Event Router core, GraphQL Java |
-| `graphql-domain-router-client` | Capability registry, discovery requester and registry-to-planner integration | GraphQL core |
-| `graphql-domain-router-server` | Capability advertiser | GraphQL core |
-| `graphql-domain-router-micronaut` | Existing assembly helper, discovery example and cross-module integration tests | GraphQL client/server, Event Router Micronaut |
+| `graphql-domain-router-client` | Capability registry, discovery requester, asynchronous execute API and reply collector | GraphQL core |
+| `graphql-domain-router-server` | Capability advertiser and executable GraphQL server adapter | GraphQL core |
+| `graphql-domain-router-micronaut` | Opt-in Micronaut factory, lifecycle integration, assembly helper and integration tests | GraphQL client/server, Event Router Micronaut |
 
 Client and server have no dependency on each other or Micronaut. The shared
 lifecycle helper is in an `internal` package and is not an application API.
 Core also attaches a test-only fixtures JAR so modules can reuse schema/clock
 fixtures without duplicating test helpers or adding runtime dependencies.
 
-The Micronaut module currently hosts the existing framework-neutral assembly
-helper used to wire component beans into an application. It does not yet provide
-an automatic Micronaut factory. Remote execution and an HTTP gateway are also
-future work; this change reorganises the existing discovery implementation.
+The Micronaut module now provides opt-in client/provider bean wiring. Providers
+supply a real GraphQL engine; they do not need an HTTP server. The existing
+framework-neutral discovery assembly helper is also retained.
 
 ## Current implementation
 
-- Capability contracts and inspection of real GraphQL Java schemas.
-- Startup/periodic advertising and discovery requests through Event Router.
-- A leased capability registry using sender identity from the event envelope.
-- Domain-scoped recipient planning and a serialized UK/US discovery example.
+- Capability contracts, schema inspection and leased discovery through Event Router.
+- Shared domain-scoped recipient planning, including complete multi-root queries.
+- `GraphQlClient.execute` with variables/operation names and correlated multi-provider replies.
+- GraphQL Java server validation/execution and normal GraphQL error propagation.
+- Deadlines, partial results, duplicate/late reply handling and shutdown cleanup.
+- Commerce and network-monitoring Kafka demos in the separate playground repository.
 
-See [capability discovery and wiring](docs/capability-discovery.md).
+Queries are enabled. Mutations/subscriptions are rejected for now; cross-provider
+field composition and automatic remote retries are not implemented.
+
+See [query execution](docs/query-execution.md) and
+[capability discovery](docs/capability-discovery.md).
 
 ## Build
 
@@ -110,11 +115,10 @@ After `./mvnw install`, run the existing discovery example from its new module:
   -Dexec.mainClass=io.github.chriswhiteley.graphqlrouter.example.CapabilityDiscoveryExample
 ```
 
-It demonstrates recipient discovery over an in-memory serialized transport,
-not remote GraphQL operation execution. Next add request/reply execution in the
-client/server modules, then a GraphQL Kafka/Micronaut playground alongside the
-existing generic playground in the separate `event-router-playgrounds` repository.
-No new playground or repository is created by this structural change.
+This older in-memory example demonstrates discovery only. Real query execution
+is now covered by the client/server integration tests and the
+`event-router-playgrounds/graphql-kafka-micronaut` gateway/headless-provider demos.
+The next operation feature is explicitly targeted mutations; those remain disabled.
 
 ## Repository
 

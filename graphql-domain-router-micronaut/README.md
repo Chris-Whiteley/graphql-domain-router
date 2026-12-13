@@ -1,13 +1,7 @@
 # GraphQL Domain Router Micronaut
 
-Adapter/assembly module depending on client, server and Event Router Micronaut.
-Contains the existing GraphQlDiscoveryComponents assembly helper, in-memory example
-and cross-module integration tests. It does not yet provide an automatic Micronaut
-factory. Expose the assembly's individual component beans as described in the
-repository's capability-discovery guide.
-
-Build this module and prerequisites from the repository root:
-
-```shell
-./mvnw -pl graphql-domain-router-micronaut -am verify
-```
+Opt-in application factory and lifecycle wiring for GraphQL clients and providers.
+Enable graphql-domain-router.enabled; enable client.enabled for the client role,
+and supply a GraphQL engine bean for the provider role. No HTTP server dependency
+is required. Also retains the manual discovery assembly and in-memory example.
+See ../docs/query-execution.md and the Kafka playground for runnable applications.

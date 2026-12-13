@@ -1,7 +1,8 @@
 # GraphQL capability discovery
 
-This implementation adds discovery infrastructure. It does not yet execute remote
-queries/mutations, collect replies, expose an HTTP gateway or compose schemas.
+This guide describes discovery. The library now also executes remote queries and
+collects replies; see query-execution.md. Mutation execution and schema composition
+remain out of scope. The separate playground supplies the HTTP demo gateway.
 
 ## Components
 
@@ -85,10 +86,9 @@ Router's existing BeanSupplier, along with the existing router/application beans
 before `Startup.start()` scans handlers. Returning just the wrapper object is not
 enough: the router scans methods on beans, not nested objects.
 
-For Micronaut, create the wrapper in an application `@Factory` and expose its
-registry, discovery requester and provider advertiser as individual `@Singleton`
-beans. A client only needs registry and discovery. No automatic Micronaut factory
-is shipped in this framework-neutral artifact yet.
+The Micronaut artifact now includes an opt-in factory; see query-execution.md.
+The wrapper remains useful for explicit/manual discovery wiring. Do not register
+both wrapper components and automatic factory components for the same application.
 
 `onStartup` starts the periodic loops; `onShutdown` closes them. Keep the wrapper
 as an application-owned resource and call `close()` on shutdown too if the
@@ -109,7 +109,8 @@ var plan = components.registry().plan(scope, "customerSearch", "v1");
 ```
 
 The registry converts its active entries to the existing `Provider` metadata.
-The planner still performs recipient selection only. For read-only queries,
+The planner performs recipient selection; GraphQlClient builds on it to dispatch
+operations and collect replies. For read-only queries,
 `commerce` includes matching descendants; `commerce.us` can narrow to Texas but
 cannot widen to `commerce` or select `commerce.uk`. The registry rejects a plan
 whose caller domain differs from its configured domain.
@@ -187,5 +188,5 @@ This repository is a four-module Maven build. Contracts, schema inspection and
 routing models are in core; registry/discovery requests are in client; advertising
 is in server; assembly, the example and cross-module tests are in micronaut.
 The registry/requester imports now use the client package, and advertiser imports
-use the server package. The assembly helper's package is unchanged. Automatic
-Micronaut DI wiring is not added by this module split.
+use the server package. The assembly helper's package is unchanged. The subsequent query-execution increment adds opt-in Micronaut DI wiring; see
+query-execution.md.

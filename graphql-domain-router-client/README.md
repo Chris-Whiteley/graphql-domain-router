@@ -1,12 +1,7 @@
 # GraphQL Domain Router Client
 
-Client-side capability registry and discovery requests. Depends on core and has no
-server or Micronaut dependency. Public classes are under
-`io.github.chriswhiteley.graphqlrouter.client`. Remote execute/request collection
-will be introduced here next; it is not implemented yet.
-
-Build this module and prerequisites from the repository root:
-
-```shell
-./mvnw -pl graphql-domain-router-client -am verify
-```
+Client-side discovery and GraphQlClient.execute. The asynchronous API collects
+one independently attributed outcome per planned provider, preserving GraphQL
+responses and handling deadlines, missing routes, duplicate/late replies and
+client shutdown. Mutations/subscriptions are currently rejected. Depends on core,
+without a server or Micronaut dependency. See ../docs/query-execution.md.
