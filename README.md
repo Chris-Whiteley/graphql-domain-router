@@ -9,6 +9,13 @@ domain provenance. A service at `commerce` defaults to all matching providers in
 subtree; one at `commerce.us` defaults to the US subtree. Either may narrow to a
 descendant. Ancestor and sibling query scopes are rejected.
 
+## Getting started
+
+Start with the [developer guide](docs/developer-guide.md) for application dependencies,
+resource-based schemas, resolver/service classes, Micronaut wiring and client calls.
+Try the [runnable Kafka demos](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-kafka-micronaut)
+for Commerce and network monitoring.
+
 ## Project placement
 
 Keep this as an independent Git repository within the ecosystem directory:
@@ -17,11 +24,11 @@ Keep this as an independent Git repository within the ecosystem directory:
 | --- | --- |
 | `messaging` | Transport abstractions and implementations |
 | `event-router` | Generic event dispatch, discovery and routing |
-| `event-router-playgrounds` | Examples exercising the generic router |
+| `event-router-playgrounds` | Runnable Event Router and GraphQL applications |
 | `graphql-domain-router` | GraphQL-specific scope, contracts and adapters |
 
 This project should depend on Event Router artifacts, without becoming a module
-of the Event Router parent build. Its GraphQL examples can be added here later.
+of the Event Router parent build. Runnable GraphQL applications live in the separate playground repository.
 
 ## Maven modules
 
@@ -98,8 +105,8 @@ not the application library JAR. Choose the appropriate child artifact:
 </dependency>
 ```
 
-Choose `graphql-domain-router-server` for provider discovery/advertising, or
-`graphql-domain-router-micronaut` for the current combined assembly helper.
+Choose `graphql-domain-router-server` for provider discovery/advertising and execution, or
+`graphql-domain-router-micronaut` for automatic application wiring and lifecycle integration.
 
 Discovery classes now live in `io.github.chriswhiteley.graphqlrouter.client`
 and `.server` respectively. Shared schema tools remain in `.schema`; contracts,

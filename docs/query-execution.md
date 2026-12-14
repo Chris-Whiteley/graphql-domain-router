@@ -1,5 +1,7 @@
 # Remote query execution
 
+For step-by-step application setup, start with the [developer guide](developer-guide.md).
+
 The client and server modules now implement read-only GraphQL request/reply over
 Event Router. No Kafka or HTTP dependency is introduced into either module.
 The Micronaut adapter provides opt-in application wiring. The separate playground
