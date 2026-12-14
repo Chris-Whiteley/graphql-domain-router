@@ -5,7 +5,11 @@ subtree and returns one outcome per provider. It is useful when independent
 regional or organisational datasets expose compatible GraphQL queries. It does
 not combine fields from different services into one federated schema.
 
-Start with the [runnable Commerce and network demos](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-kafka-micronaut).
+For a small application to copy, use the [client/provider starter](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-starter).
+It includes an independent Maven parent, wrapper, resource-based schema, separate
+resolvers/services and Kafka run instructions.
+
+For larger scenarios, use the [runnable Commerce and network demos](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-kafka-micronaut).
 For protocol and collector details, see [query execution](query-execution.md).
 
 ## Prerequisites and dependencies

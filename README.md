@@ -13,7 +13,8 @@ descendant. Ancestor and sibling query scopes are rejected.
 
 Start with the [developer guide](docs/developer-guide.md) for application dependencies,
 resource-based schemas, resolver/service classes, Micronaut wiring and client calls.
-Try the [runnable Kafka demos](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-kafka-micronaut)
+Copy the [minimal client/provider starter](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-starter)
+to begin a new application. Try the [runnable Kafka demos](https://github.com/Chris-Whiteley/event-router-playgrounds/tree/main/graphql-kafka-micronaut)
 for Commerce and network monitoring.
 
 ## Project placement
